@@ -1,238 +1,384 @@
-const $ = (selector, root = document) => root.querySelector(selector);
-const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+const $ = (s, root = document) => root.querySelector(s);
+const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 
-const STORAGE_KEYS = {
-  cart: "pahadRootsBag_v1",
-  responses: "pahadRootsResponses_v1",
-  helpful: "pahadRootsHelpful_v1"
+const STORAGE = {
+  cart: "pahadRootsCart_v2",
+  responses: "pahadRootsResponses_v2",
+  helpful: "pahadRootsHelpful_v2"
 };
 
-const FREE_SHIPPING_THRESHOLD = 999;
-const STANDARD_SHIPPING_FEE = 79;
+const FREE_SHIPPING_MIN = 999;
+const SHIPPING_FEE = 79;
 
 const PRODUCTS = [
   {
-    id: "mandua-atta",
-    name: "Mandua (Finger Millet) Atta",
-    category: "pantry",
-    intent: ["kitchen", "wellness"],
-    tag: "GI Heritage",
-    origin: "Almora Terraces · 1,800m",
-    altitude: 1800,
-    short: "Stone-ground indigenous red finger millet rich in natural calcium, iron, and slow-release dietary fiber.",
-    image: "assets/prod-mandua.jpg",
-    alt: "Unbranded kraft pouch of stone-ground Mandua flour beside a terracotta bowl and millet stalks",
+    id: "ashwagandha-powder",
+    name: "Himalayan Ashwagandha Root Powder",
+    category: "herbs",
+    region: "Uttarakhand",
+    altitude: "1,650m",
+    badge: "Best Seller",
+    travelReady: false,
+    inStock: true,
+    bestsellerRank: 1,
+    rating: 4.9,
+    reviewsCount: 84,
+    image: "assets/prod-ashwagandha.jpg",
+    alt: "Pahad Roots labeled kraft pouch of Himalayan Ashwagandha Root Powder beside wooden spoon and dried roots",
+    short: "Pure sun-dried Withania somnifera root powder stone-milled in small batches for calm energy and sleep support.",
     variants: [
-      { label: "500g Pouch", price: 149 },
-      { label: "1kg Family Pack", price: 279 }
+      { label: "80g Pouch", price: 425, mrp: 550 },
+      { label: "160g Twin", price: 799, mrp: 1050 }
     ],
     details: {
-      nutrition: [
-        "GI-recognized Uttarakhand indigenous Kharif millet grown on rain-fed mountain slopes.",
-        "Naturally gluten-free with a low glycemic index and roughly 3x the calcium density of refined wheat.",
-        "Stone-milled slowly in village chakkis to preserve bran fiber and iron."
+      benefits: [
+        "100% pure single-origin Himalayan Ashwagandha root—no stems, leaves, or maltodextrin fillers.",
+        "Naturally rich in adaptogenic withanolides supporting restful sleep, stamina, and daily stress balance.",
+        "Cleaned, shade-dried, and stone-milled by village self-help groups in Uttarakhand."
       ],
-      usage: "Knead with warm water for soft Mandua ki Roti with ghee, blend 1:2 into daily wheat dough, or simmer into warm Pahadi porridge (Baadi).",
-      storage: "Harvested Sep – Oct. Store in an airtight glass or steel tin away from moisture; best used within 4 months of milling."
+      usage: "Whisk 1/2 teaspoon (2–3g) into warm milk, almond milk, or lukewarm water with raw honey after dinner.",
+      origin: "Packaged under the Pahad Roots kraft label with batch elevation, harvest season, and moisture-lock zip seal."
+    }
+  },
+  {
+    id: "moringa-powder",
+    name: "Himalayan Moringa Leaf Powder",
+    category: "herbs",
+    region: "Himachal Pradesh",
+    altitude: "1,400m",
+    badge: "Superfood",
+    travelReady: true,
+    inStock: true,
+    bestsellerRank: 2,
+    rating: 4.9,
+    reviewsCount: 62,
+    image: "assets/prod-moringa.jpg",
+    alt: "Pahad Roots labeled pouch of Himalayan Moringa Leaf Powder with vibrant green powder dish",
+    short: "Vibrant shade-dried foothill moringa leaves packed with natural plant protein, iron, and clean micronutrients.",
+    variants: [
+      { label: "80g Pouch", price: 425, mrp: 550 },
+      { label: "160g Twin", price: 789, mrp: 1040 }
+    ],
+    details: {
+      benefits: [
+        "Shade-dried within hours of plucking to retain vivid chlorophyll green color and heat-sensitive Vitamin C.",
+        "High in natural iron, calcium, potassium, and complete plant amino acids.",
+        "Zero preservatives, artificial colorants, or stem dust."
+      ],
+      usage: "Blend 1 teaspoon into morning smoothies, warm lemon water, dal bowls, or rotis for an instant green boost.",
+      origin: "Sealed in Pahad Roots moisture-barrier kraft packaging sourced from Himalayan foothill orchards."
+    }
+  },
+  {
+    id: "lavender-oil",
+    name: "Pure Himalayan Lavender Oil",
+    category: "oils",
+    region: "Kashmir",
+    altitude: "1,950m",
+    badge: "100% Pure",
+    travelReady: true,
+    inStock: true,
+    bestsellerRank: 3,
+    rating: 4.8,
+    reviewsCount: 73,
+    image: "assets/prod-lavender.jpg",
+    alt: "Pahad Roots labeled amber dropper bottle of Pure Himalayan Lavender Oil with fresh purple lavender sprigs",
+    short: "Steam-distilled Kashmiri high-altitude lavender essential oil for calming sleep, scalp care, and travel aromatherapy.",
+    variants: [
+      { label: "10ml Dropper", price: 349, mrp: 449 },
+      { label: "30ml Bottle", price: 679, mrp: 899 }
+    ],
+    details: {
+      benefits: [
+        "First-distillation Lavandula angustifolia oil distilled in copper stills using pure alpine spring water.",
+        "Free from synthetic fragrance, paraffin, or carrier oil dilution.",
+        "Compact amber UV-protective bottle ideal for cabin bags and hotel pillow misting."
+      ],
+      usage: "Dilute 2–3 drops in coconut/almond oil for scalp massage, add to a diffuser, or dab 1 drop on travel pillows.",
+      origin: "Wrapped in our Pahad Roots botanical paper label with batch ID and amber glass pipette protection."
+    }
+  },
+  {
+    id: "seabuckthorn-pulp",
+    name: "Ladakh Seabuckthorn Berry Pulp",
+    category: "seabuckthorn",
+    region: "Ladakh",
+    altitude: "3,450m",
+    badge: "Best Seller",
+    travelReady: false,
+    inStock: true,
+    bestsellerRank: 1,
+    rating: 5.0,
+    reviewsCount: 118,
+    image: "assets/prod-seabuckthorn.jpg",
+    alt: "Pahad Roots labeled amber apothecary bottle of Ladakh Seabuckthorn Pulp beside orange berries and juice glass",
+    short: "Cold-pressed wild Leh berry concentrate rich in rare Omega-7 fatty acids, Vitamin C, and high-altitude antioxidants.",
+    variants: [
+      { label: "300ml Glass", price: 699, mrp: 899 },
+      { label: "600ml Duo", price: 1299, mrp: 1699 }
+    ],
+    details: {
+      benefits: [
+        "Foraged sustainably along cold river valleys of Ladakh above 3,400m elevation.",
+        "Naturally abundant in Vitamin C, carotenoids, and Omega 3-6-7-9 essential lipids.",
+        "Zero added sugar, water, or artificial acidity regulators."
+      ],
+      usage: "Dilute 20ml pulp in 150ml cool water each morning; sweeten naturally with a spoon of Pahad Roots forest honey.",
+      origin: "Bottled in dark UV-safe amber glass under the Pahad Roots Ladakh reserve label."
     }
   },
   {
     id: "travel-harvest-pack",
     name: "Himalayan Trail & Travel Harvest Pack",
     category: "travel",
-    intent: ["travel", "wellness"],
-    tag: "Travel-Ready",
+    region: "Uttarakhand",
+    altitude: "2,150m",
+    badge: "Travel Pack",
     isTravel: true,
-    origin: "Mixed Uttarakhand SHGs · 2,150m",
-    altitude: 2150,
-    short: "Compact trek & flight pouch with roasted walnuts, puffed Ramdana-Mandua bites, and pocket honey & Buransh brew sachets.",
+    travelReady: true,
+    inStock: true,
+    bestsellerRank: 2,
+    rating: 4.9,
+    reviewsCount: 54,
     image: "assets/prod-travel-pack.jpg",
-    alt: "Minimalist sage canvas trail pouch with roasted walnuts, puffed amaranth bites, pocket honey sachets and travel flask on alpine rock",
+    alt: "Pahad Roots branded sage flask and kraft trail brew sachets with roasted walnuts and puffed millet bites",
+    short: "Flight & trek farm kit: roasted walnuts, Bhangjeera seeds, puffed Ramdana-Mandua crunch, and pocket honey & Buransh sachets.",
     variants: [
-      { label: "200g Solo Pouch", price: 399 },
-      { label: "400g Twin Pack", price: 749 }
+      { label: "200g Solo", price: 399, mrp: 499 },
+      { label: "400g Twin", price: 749, mrp: 949 }
     ],
     details: {
-      nutrition: [
-        "Combines Uttarakhand walnuts, roasted Bhangjeera (perilla) seeds, and puffed Ramdana (Amaranth) + Mandua millet crunch.",
-        "Includes 4 single-serve pocket sachets of raw wildflower honey and sun-dried Buransh petal tea.",
-        "Zero refined sugar or synthetic energy fillers—steady omega-3 fats and complex mountain carbs."
+      benefits: [
+        "Designed specifically for travelers, trekkers, and daily commuters wanting clean mountain farm food on the move.",
+        "Combines Uttarakhand walnuts, roasted perilla seeds, puffed amaranth-mandua crunch, and 4 single-serve honey/tea sachets.",
+        "Zero refined sugar or ultra-processed preservatives."
       ],
-      usage: "Toss into your cabin carry-on, road-trip dash, or trek daypack. Steep the Buransh sachet in hot or cold flask water and stir in raw mountain honey.",
-      storage: "Resealable moisture-barrier pouch built for altitude and climate shifts. Stays crisp for 5 months sealed."
+      usage: "Pack inside cabin luggage or daypacks; steep a pocket Buransh brew sachet in flask water and stir in raw honey.",
+      origin: "Assembled by Uttarakhand women's self-help collectives with individual Pahad Roots sealed sachets."
     }
   },
   {
-    id: "wildflower-honey",
-    name: "Wild Forest Multiflora Honey",
-    category: "honey",
-    intent: ["wellness", "travel", "kitchen"],
-    tag: "Raw & Unheated",
-    origin: "Chamoli High Valleys · 2,100m",
-    altitude: 2100,
-    short: "Cold-extracted, unpasteurized honey gathered by native Pahadi bees foraging across high-altitude wildflowers.",
+    id: "raw-forest-honey",
+    name: "Raw Himalayan Forest Honey",
+    category: "wellness",
+    region: "Himachal Pradesh",
+    altitude: "2,100m",
+    badge: "Unheated",
+    travelReady: true,
+    inStock: true,
+    bestsellerRank: 4,
+    rating: 4.9,
+    reviewsCount: 91,
     image: "assets/prod-honey.jpg",
-    alt: "Crystal-clear glass jar of amber raw Himalayan wildflower honey with wooden dipper on travertine stone",
+    alt: "Pahad Roots labeled glass jar of golden Raw Himalayan Forest Honey with wooden dipper",
+    short: "Cold-extracted multiflora honey gathered by native Himalayan bees across wild meadow blooms.",
     variants: [
-      { label: "250g Glass Jar", price: 349 },
-      { label: "500g Glass Jar", price: 649 }
+      { label: "250g Glass Jar", price: 399, mrp: 499 },
+      { label: "500g Glass Jar", price: 699, mrp: 899 }
     ],
     details: {
-      nutrition: [
-        "Harvested ethically from native Apis cerana indica colonies foraging across seasonal Himalayan meadows.",
-        "Cold-filtered through fine muslin so live enzymes, natural pollen, and floral antioxidants remain intact.",
-        "Single-region batches—color and floral notes deepen naturally across autumn and spring blooms."
+      benefits: [
+        "Never flash-heated or ultrafiltered—retains natural pollen, bee enzymes, and antibacterial properties.",
+        "Collected ethically without sugar-syrup feeding from high-altitude forest flora.",
+        "Subtle herbal finish that pairs naturally with teas, Seabuckthorn, and warm millet flatbreads."
       ],
-      usage: "Drizzle over warm Mandua rotis, stir into lukewarm lemon water each morning, or pair with roasted nuts on the road.",
-      storage: "Keep tightly capped at room temperature. Pure raw honey may naturally crystallize in winter—place jar gently in warm water to liquify."
+      usage: "Stir into lukewarm water, Buransh tea, or Seabuckthorn tonic; avoid boiling liquid to preserve live enzymes.",
+      origin: "Packed in recyclable glass jars carrying our Pahad Roots Chamoli & Himachal apiary label."
     }
   },
   {
     id: "buransh-tea",
-    name: "Buransh (Rhododendron) Tea",
-    category: "tea",
-    intent: ["wellness", "travel"],
-    tag: "Spring Bloom",
-    origin: "Garhwal Oak Forests · 2,200m",
-    altitude: 2200,
-    short: "Shade-dried crimson Rhododendron arboreum petals blended with aromatic mountain lemongrass for a crisp ruby infusion.",
+    name: "Buransh (Rhododendron) Herbal Tea",
+    category: "wellness",
+    region: "Uttarakhand",
+    altitude: "2,200m",
+    badge: "Spring Bloom",
+    travelReady: true,
+    inStock: true,
+    bestsellerRank: 5,
+    rating: 4.8,
+    reviewsCount: 47,
     image: "assets/prod-buransh.jpg",
-    alt: "Stoneware bowl of dried crimson Buransh petals and lemongrass beside a clear glass teacup of ruby infusion",
+    alt: "Pahad Roots labeled glass apothecary jar of Buransh Herbal Tea petals beside ruby tea cup",
+    short: "Shade-dried crimson Rhododendron arboreum petals & mountain lemongrass for a crisp antioxidant-rich infusion.",
     variants: [
-      { label: "50g Apothecary Pack", price: 249 },
-      { label: "100g Refill Pouch", price: 449 }
+      { label: "50g Apothecary", price: 299, mrp: 379 },
+      { label: "100g Refill", price: 549, mrp: 699 }
     ],
     details: {
-      nutrition: [
-        "Hand-plucked during Uttarakhand's brief March – April bloom from edible Rhododendron arboreum forest trees.",
-        "Naturally caffeine-free and rich in heart-friendly flavonoids (quercetin & rutin) and anthocyanins.",
-        "Sourced exclusively through trained local forest-user collectives for safe, verified botanical harvesting."
+      benefits: [
+        "Plucked exclusively during March–April from safe edible Rhododendron arboreum forest blooms.",
+        "Naturally caffeine-free and rich in heart-supportive flavonoids and natural polyphenols.",
+        "Balanced with whole mountain lemongrass for a bright floral-citrus finish."
       ],
-      usage: "Steep 1 teaspoon of dried petals in 200ml hot water for 4 minutes. Enjoy warm after hikes or chill over ice with a drop of wild honey.",
-      storage: "Store in an opaque, dry tin out of direct sunlight to retain crimson pigment and bright floral aroma for up to 9 months."
+      usage: "Steep 1 teaspoon in 200ml hot water for 4 minutes; drink warm or chill over ice with a squeeze of lemon.",
+      origin: "Sun-cured by Garhwal forest collectives and sealed under the Pahad Roots apothecary label."
+    }
+  },
+  {
+    id: "mandua-atta",
+    name: "Stone-Ground Mandua Atta",
+    category: "pantry",
+    region: "Uttarakhand",
+    altitude: "1,800m",
+    badge: "GI Heritage",
+    travelReady: false,
+    inStock: true,
+    bestsellerRank: 6,
+    rating: 4.9,
+    reviewsCount: 68,
+    image: "assets/prod-mandua.jpg",
+    alt: "Pahad Roots labeled kraft pouch of Stone-Ground Mandua Finger Millet Atta beside ceramic bowl",
+    short: "GI-recognized Uttarakhand red finger millet stone-milled slowly for high calcium, iron, and gluten-free nutrition.",
+    variants: [
+      { label: "500g Pouch", price: 149, mrp: 199 },
+      { label: "1kg Family", price: 279, mrp: 369 }
+    ],
+    details: {
+      benefits: [
+        "Cultivated on rain-fed Kumaon terraces without synthetic pesticides or chemical fertilizers.",
+        "Exceptionally rich in bone-supporting calcium, dietary fiber, and low-glycemic complex carbohydrates.",
+        "Freshly stone-milled in small weekly lots so natural nutty flavor stays intact."
+      ],
+      usage: "Knead with warm water for soft Mandua ki Roti topped with Pahadi ghee, or whisk into healthy breakfast cheelas.",
+      origin: "Packed in stand-up unbleached kraft pouches stamped with the Pahad Roots Almora GI origin label."
     }
   },
   {
     id: "jakhya-spice",
-    name: "Jakhya Tempering Spice",
-    category: "spices",
-    intent: ["kitchen"],
-    tag: "Wild Harvest",
-    origin: "Tehri Slopes · 1,600m",
-    altitude: 1600,
-    short: "Crunchy, nutty wild Cleome viscosa seeds—the signature aromatic tempering (tadka) of authentic Garhwali & Kumaoni cooking.",
+    name: "Wild Jakhya Tempering Spice",
+    category: "pantry",
+    region: "Uttarakhand",
+    altitude: "1,600m",
+    badge: "Wild Harvest",
+    travelReady: false,
+    inStock: true,
+    bestsellerRank: 7,
+    rating: 4.9,
+    reviewsCount: 52,
     image: "assets/prod-jakhya.jpg",
-    alt: "Stone mortar and pestle filled with tiny dark Jakhya seeds beside cork-stoppered spice jar and mountain herbs",
+    alt: "Pahad Roots labeled glass spice jar of Wild Jakhya Tempering Spice beside river-stone mortar",
+    short: "Crunchy, aromatic wild Cleome viscosa seeds gathered post-monsoon for authentic Garhwali & Kumaoni tadka.",
     variants: [
-      { label: "100g Glass Jar", price: 199 },
-      { label: "200g Kitchen Refill", price: 359 }
+      { label: "100g Glass Jar", price: 199, mrp: 249 },
+      { label: "200g Kitchen", price: 359, mrp: 459 }
     ],
     details: {
-      nutrition: [
-        "Gathered from wild post-monsoon plants along terraced field edges without chemical fertilizers.",
-        "Prized for its crisp crackle and earthy aroma—distinctly lighter and nuttier than standard black mustard.",
-        "Traditionally valued in Pahadi households as a warm digestive tempering spice."
+      benefits: [
+        "Harvested from wild mountain slopes—prized for an unmistakable crisp crackle and nutty flavor.",
+        "Double-sifted and hand-cleaned by village women's cooperatives for dust-free purity.",
+        "Traditionally valued in Himalayan kitchens as a warming digestive spice."
       ],
-      usage: "Drop 1/2 teaspoon into hot mustard oil or A2 ghee until it pops—ideal for Pahadi Aloo ke Gutke, yellow lentils, and greens.",
-      storage: "Sun-cleaned and double-sifted by village SHGs. Keep cork or lid sealed tight; aromatic oils stay potent for 12 months."
+      usage: "Drop 1/2 teaspoon into hot mustard oil or ghee until it crackles over Aloo ke Gutke, dals, or sautéed greens.",
+      origin: "Sealed in reusable cork-top glass jars bearing the Pahad Roots Tehri origin label."
     }
   },
   {
     id: "munsyari-rajma",
     name: "Munsyari Heirloom Rajma",
     category: "pantry",
-    intent: ["kitchen"],
-    tag: "GI Heritage",
-    origin: "Johar Valley, Munsyari · 2,300m",
-    altitude: 2300,
-    short: "Snowmelt-nourished speckled kidney beans famed for thin skins, fast simmering, and a naturally creamy gravy.",
+    region: "Uttarakhand",
+    altitude: "2,300m",
+    badge: "GI Heritage",
+    travelReady: false,
+    inStock: true,
+    bestsellerRank: 8,
+    rating: 4.9,
+    reviewsCount: 79,
     image: "assets/prod-rajma.jpg",
-    alt: "Unbleached cotton drawstring pouch spilling speckled heirloom Munsyari Rajma beans beside an ivory ceramic bowl",
+    alt: "Pahad Roots stamped cotton drawstring pouch spilling speckled heirloom Munsyari Rajma beans",
+    short: "Snowmelt-fed Johar Valley speckled kidney beans renowned for thin skins, fast cooking, and creamy gravy.",
     variants: [
-      { label: "500g Cotton Pouch", price: 229 },
-      { label: "1kg Harvest Sack", price: 429 }
+      { label: "500g Cotton", price: 229, mrp: 289 },
+      { label: "1kg Harvest", price: 429, mrp: 549 }
     ],
     details: {
-      nutrition: [
-        "GI-protected heirloom pulse cultivated beneath the snowlines of Johar Valley, Pithoragarh.",
-        "Winter snow blankets fields until April, naturally enriching soil moisture and yielding high plant protein & folate.",
-        "Thin outer skin means faster pressure cooking and less digestive heaviness than plain-grown beans."
+      benefits: [
+        "GI-tagged high-altitude pulse grown beneath Himalayan snowlines in Pithoragarh.",
+        "Thin skins cook quickly without mushiness while producing a rich natural gravy.",
+        "Zero polishing agents, stones, or synthetic storage fumigation."
       ],
-      usage: "Soak 6 hours in room-temperature water, then slow-simmer with ginger, garlic, and a finishing crackle of Jakhya in ghee.",
-      storage: "Harvested October. Store cool and dry in cotton or airtight jars; cooks quickest within 10 months of harvest."
+      usage: "Soak 6 hours, pressure cook with ginger and garlic, and finish with a sizzling tadka of Pahad Roots Jakhya.",
+      origin: "Packed in reusable organic cotton drawstring pouches ink-stamped with our Pahad Roots Munsyari seal."
     }
   }
 ];
 
-const ORIGIN_INFO = {
-  almora: {
-    title: "Kumaon Rain-Fed Millets",
-    body: "Traditional Kharif crops like GI-tagged Mandua (finger millet) grow in mineral-rich slate soils without synthetic inputs, yielding high calcium and iron per harvest.",
-    meta: "Harvest window: September – October · Stone-milled locally"
-  },
-  munsyari: {
-    title: "Johar Valley Glacial Pulses",
-    body: "Resting at 2,300m under winter snow until April, Munsyari farms produce thin-skinned GI-tagged heirloom Rajma prized across North India for its creamy texture.",
-    meta: "Harvest window: September – October · Snowmelt irrigated"
-  },
-  chamoli: {
-    title: "High-Altitude Forests & Apiaries",
-    body: "Village collectives forage spring Buransh blooms safely from oak-rhododendron groves and tend native Apis cerana beehives for raw, pollen-rich multiflora honey.",
-    meta: "Harvest window: March – May & Autumn · Unheated small batches"
-  }
+const REGION_NOTES = {
+  all: "Showing small-batch harvests across all four Himalayan regions.",
+  Uttarakhand: "Garhwal & Kumaon (1,600m – 2,300m): Ashwagandha, Buransh, Mandua, Jakhya, Munsyari Rajma & Travel Packs.",
+  Ladakh: "Leh High Plateau (3,450m): Wild cold-pressed Seabuckthorn berry concentrates & high-altitude harvests.",
+  Kashmir: "Alpine Valleys (1,950m): Copper-distilled pure mountain Lavender essential oils.",
+  "Himachal Pradesh": "Foothill Orchards & Apiaries (1,400m – 2,100m): Shade-dried Moringa leaf powder & unheated forest honey."
 };
 
-const INTENT_NOTES = {
-  all: "Showing our full seasonal Uttarakhand farm catalog.",
-  kitchen: "Highlighted staples for everyday Pahadi meals: Mandua roti, Munsyari rajma, Jakhya tadka & raw honey.",
-  travel: "Lightweight, resealable mountain nutrition built for hikes, road trips, and cabin baggage.",
-  wellness: "Antioxidant-rich spring Buransh infusions, raw unheated honey, high-calcium millet & clean trail fuel."
+const ORIGIN_STORY_DATA = {
+  uttarakhand: {
+    title: "Garhwal & Kumaon · 1,600m – 2,300m",
+    body: "Home to GI-tagged Mandua finger millet, snowmelt-nourished Munsyari Rajma, wild Jakhya seeds, Ashwagandha roots, and spring Buransh blooms harvested by women-led SHGs.",
+    meta: "Harvests: Ashwagandha, Buransh, Mandua, Jakhya, Rajma & Travel Pack"
+  },
+  ladakh: {
+    title: "Leh & Nubra High Plateau · 3,450m",
+    body: "Extreme winter freezes and intense Himalayan sunlight concentrate natural Omega-7 and Vitamin C inside wild Seabuckthorn berries foraged along glacial riverbeds.",
+    meta: "Harvests: Cold-Pressed Seabuckthorn Berry Pulp"
+  },
+  kashmir: {
+    title: "Alpine Karewa Valleys · 1,950m",
+    body: "High-altitude summer blooms of Lavandula angustifolia are steam-distilled gently in small copper stills to preserve calming aromatic esters without solvents.",
+    meta: "Harvests: 100% Pure Himalayan Lavender Oil"
+  },
+  himachal: {
+    title: "Kangra & Spiti Foothills · 1,400m – 2,100m",
+    body: "Nutrient-dense foothill moringa groves and migrating high-altitude apiaries yield bright green leaf powders and cold-extracted raw multiflora forest honey.",
+    meta: "Harvests: Himalayan Moringa Leaf Powder & Raw Forest Honey"
+  }
 };
 
 const DEFAULT_RESPONSES = [
   {
-    id: "resp-1",
+    id: "r1",
+    name: "Anirudh Joshi",
+    city: "Gurugram",
+    type: "Verified Review",
+    product: "Himalayan Ashwagandha Root Powder",
+    rating: 5,
+    comment: "Clean kraft pouch with clear Pahad Roots labeling and zero bitterness from stale filler. Dissolves smoothly in warm milk before bed.",
+    date: "Dec 2026",
+    helpful: 16
+  },
+  {
+    id: "r2",
+    name: "Meghna Kapur",
+    city: "Mumbai",
+    type: "Verified Review",
+    product: "Ladakh Seabuckthorn Berry Pulp",
+    rating: 5,
+    comment: "Intense natural tang and vibrant color—clearly pure cold-pressed pulp, not watery syrup. Pairing 20ml with your raw forest honey has become my daily morning routine.",
+    date: "Dec 2026",
+    helpful: 13
+  },
+  {
+    id: "r3",
     name: "Raghavendra Negi",
     city: "Bengaluru",
     type: "Travel Feedback",
     product: "Himalayan Trail & Travel Harvest Pack",
     rating: 5,
-    comment: "Took the 400g Twin Pack on a 4-day drive across Coorg and early flights back. The puffed amaranth-mandua crunch kept me full without heavy sugar, and the pocket Buransh sachets turned plain hotel hot water into a real treat.",
-    date: "Dec 2026",
-    helpful: 14
-  },
-  {
-    id: "resp-2",
-    name: "Meera Pant",
-    city: "New Delhi",
-    type: "Review",
-    product: "Munsyari Heirloom Rajma",
-    rating: 5,
-    comment: "Cooks noticeably softer than regular store rajma in half the whistles, and the gravy turns naturally velvety without needing cream. Packaging arrived plastic-free in stitched cotton.",
+    comment: "Carried the 400g Twin Pack on flights and weekend treks. Loved the labeled single-serve Buransh & honey sachets—super clean packaging and sustained energy.",
     date: "Dec 2026",
     helpful: 11
   },
   {
-    id: "resp-3",
-    name: "Siddharth Rawat",
-    city: "Pune",
-    type: "Review",
-    product: "Jakhya Tempering Spice",
-    rating: 5,
-    comment: "Clean, dust-free seeds—finally authentic Jakhya outside Uttarakhand! Just half a teaspoon in mustard oil completely lifts simple jeera aloo.",
-    date: "Nov 2026",
-    helpful: 9
-  },
-  {
-    id: "resp-4",
-    name: "Kavita Bisht",
+    id: "r4",
+    name: "Shruti Bhandari",
     city: "Dehradun",
     type: "Harvest Request",
-    product: "Mandua (Finger Millet) Atta",
-    rating: 4,
-    comment: "Fresh stone-ground aroma right as you open the pouch. Would love to see Bhatt ki Dal and Bhangjeera chutney powder added in your next winter batch!",
+    product: "Pure Himalayan Lavender Oil",
+    rating: 5,
+    comment: "Authentic floral lavender scent unlike synthetic oils. Would love to see Pahad Roots add Kashmiri Kahwa and Ladakhi Shilajit resin next!",
     date: "Nov 2026",
-    helpful: 7
+    helpful: 8
   }
 ];
 
@@ -254,68 +400,129 @@ function loadJson(key, fallback) {
   }
 }
 
-function saveJson(key, value) {
+function saveJson(key, val) {
   try {
-    localStorage.setItem(key, JSON.stringify(value));
+    localStorage.setItem(key, JSON.stringify(val));
   } catch {
-    // Ignore storage quota errors in restricted browsing contexts
+    // Ignore storage errors
   }
 }
 
-// App State
 const state = {
-  category: "all",
-  intent: "all",
   search: "",
-  sort: "featured",
-  selectedVariants: Object.fromEntries(PRODUCTS.map((p) => [p.id, 0])),
-  travelSpotlightVariant: 0,
-  cart: loadJson(STORAGE_KEYS.cart, []),
-  responses: loadJson(STORAGE_KEYS.responses, DEFAULT_RESPONSES),
-  votedHelpful: loadJson(STORAGE_KEYS.helpful, []),
+  navCategory: "all",
+  regionPill: "all",
+  inStockOnly: true,
+  travelOnly: false,
+  maxPrice: 1000,
+  checkedCategories: [],
+  checkedRegions: [],
+  sortBy: "featured",
+  selectedVariant: Object.fromEntries(PRODUCTS.map((p) => [p.id, 0])),
+  travelSpotlightIdx: 0,
+  cart: loadJson(STORAGE.cart, []),
+  responses: loadJson(STORAGE.responses, DEFAULT_RESPONSES),
+  votedHelpful: loadJson(STORAGE.helpful, []),
   formRating: 5,
   modalProductId: null,
   modalVariantIdx: 0,
   modalQty: 1,
-  modalTab: "nutrition",
-  lastConfirmedSummary: ""
+  modalTab: "benefits",
+  lastOrderText: ""
 };
 
-// Toast
 let toastTimer;
 function showToast(msg) {
-  const toast = $("#toast");
-  toast.textContent = msg;
-  toast.classList.add("show");
+  const t = $("#toast");
+  t.textContent = msg;
+  t.classList.add("show");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toast.classList.remove("show"), 2500);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2500);
 }
 
-// Product Catalog Rendering & Filtering
+function getDiscountPct(v) {
+  return Math.round(((v.mrp - v.price) / v.mrp) * 100);
+}
+
 function getFilteredProducts() {
   const q = state.search.trim().toLowerCase();
-  const list = PRODUCTS.filter((p) => {
-    const matchCategory = state.category === "all" || p.category === state.category;
-    const matchIntent = state.intent === "all" || p.intent.includes(state.intent);
-    const haystack = `${p.name} ${p.origin} ${p.short} ${p.category} ${p.tag}`.toLowerCase();
-    const matchQuery = !q || haystack.includes(q);
-    return matchCategory && matchIntent && matchQuery;
+  const activeCats = state.checkedCategories.length
+    ? state.checkedCategories
+    : state.navCategory !== "all"
+      ? [state.navCategory]
+      : [];
+
+  const activeRegs = state.checkedRegions.length
+    ? state.checkedRegions
+    : state.regionPill !== "all"
+      ? [state.regionPill]
+      : [];
+
+  const filtered = PRODUCTS.filter((p) => {
+    if (state.inStockOnly && !p.inStock) return false;
+    if (state.travelOnly && !p.travelReady) return false;
+    if (activeCats.length && !activeCats.includes(p.category)) return false;
+    if (activeRegs.length && !activeRegs.includes(p.region)) return false;
+
+    const varIdx = state.selectedVariant[p.id] || 0;
+    const activePrice = (p.variants[varIdx] || p.variants[0]).price;
+    if (activePrice > state.maxPrice && p.variants[0].price > state.maxPrice) return false;
+
+    if (q) {
+      const hay = `${p.name} ${p.region} ${p.category} ${p.short} ${p.badge}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
   });
 
-  if (state.sort === "price-asc") {
-    list.sort((a, b) => a.variants[0].price - b.variants[0].price);
-  } else if (state.sort === "price-desc") {
-    list.sort((a, b) => b.variants[0].price - a.variants[0].price);
-  } else if (state.sort === "altitude-desc") {
-    list.sort((a, b) => b.altitude - a.altitude);
+  if (state.sortBy === "bestselling") {
+    filtered.sort((a, b) => a.bestsellerRank - b.bestsellerRank);
+  } else if (state.sortBy === "price-asc") {
+    filtered.sort((a, b) => a.variants[0].price - b.variants[0].price);
+  } else if (state.sortBy === "price-desc") {
+    filtered.sort((a, b) => b.variants[0].price - a.variants[0].price);
+  } else if (state.sortBy === "discount") {
+    filtered.sort((a, b) => getDiscountPct(b.variants[0]) - getDiscountPct(a.variants[0]));
+  } else if (state.sortBy === "alpha") {
+    filtered.sort((a, b) => a.name.localeCompare(b.name));
   }
-  return list;
+  return filtered;
+}
+
+function renderActiveChips() {
+  const chipsEl = $("#activeChips");
+  const chips = [];
+
+  if (state.search.trim()) chips.push({ key: "search", label: `Search: "${state.search.trim()}"` });
+  if (state.navCategory !== "all") chips.push({ key: "navCat", label: `Collection: ${state.navCategory}` });
+  if (state.regionPill !== "all") chips.push({ key: "regPill", label: `Region: ${state.regionPill}` });
+  if (state.travelOnly) chips.push({ key: "travel", label: "Travel-Ready Only" });
+  if (state.maxPrice < 1000) chips.push({ key: "price", label: `Up to ₹${state.maxPrice}` });
+  state.checkedCategories.forEach((c) => chips.push({ key: `cat:${c}`, label: `Category: ${c}` }));
+  state.checkedRegions.forEach((r) => chips.push({ key: `reg:${r}`, label: `Region: ${r}` }));
+
+  if (!chips.length) {
+    chipsEl.hidden = true;
+    chipsEl.innerHTML = "";
+    return;
+  }
+
+  chipsEl.hidden = false;
+  chipsEl.innerHTML = chips.map((ch) => `
+    <button type="button" class="filter-chip" data-remove-chip="${escapeHtml(ch.key)}">
+      <span>${escapeHtml(ch.label)}</span>
+      <span aria-hidden="true">×</span>
+    </button>
+  `).join("");
 }
 
 function renderProducts() {
+  const list = getFilteredProducts();
   const grid = $("#productGrid");
   const empty = $("#emptyState");
-  const list = getFilteredProducts();
+
+  $("#resultCount").textContent = `Showing ${list.length} of ${PRODUCTS.length} products`;
+  renderActiveChips();
 
   if (!list.length) {
     grid.innerHTML = "";
@@ -325,96 +532,130 @@ function renderProducts() {
 
   empty.hidden = true;
   grid.innerHTML = list.map((p) => {
-    const activeIdx = state.selectedVariants[p.id] || 0;
-    const variant = p.variants[activeIdx] || p.variants[0];
+    const varIdx = state.selectedVariant[p.id] || 0;
+    const v = p.variants[varIdx] || p.variants[0];
+    const savePct = getDiscountPct(v);
     return `
-      <article class="product-card ${p.isTravel ? "is-travel-highlight" : ""}" data-product-id="${escapeHtml(p.id)}">
-        <div class="product-thumb">
+      <article class="product-card" data-id="${escapeHtml(p.id)}">
+        <div class="card-media">
           <img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.alt)}" loading="lazy">
-          <span class="product-tag ${p.isTravel ? "travel-tag" : ""}">${escapeHtml(p.tag)}</span>
-          <button type="button" class="quick-inspect-trigger" data-inspect="${escapeHtml(p.id)}" aria-label="Inspect ${escapeHtml(p.name)}">
-            <span class="inspect-pill">Quick view</span>
-          </button>
+          <span class="card-badge ${p.isTravel ? "badge-travel" : ""}">${p.isTravel ? "Travel Pack" : `Save ${savePct}%`}</span>
+          <button type="button" class="card-quick-btn" data-quick-view="${escapeHtml(p.id)}">Quick View</button>
         </div>
-        <div class="product-meta">${escapeHtml(p.origin)}</div>
-        <div class="product-title-row">
-          <h3>${escapeHtml(p.name)}</h3>
-          <span class="product-price">₹${variant.price}</span>
-        </div>
-        <p class="product-short">${escapeHtml(p.short)}</p>
-        <div class="card-variants" role="group" aria-label="Pack sizes for ${escapeHtml(p.name)}">
-          ${p.variants.map((v, idx) => `
-            <button
-              type="button"
-              class="mini-variant ${idx === activeIdx ? "active" : ""}"
-              data-card-variant="${escapeHtml(p.id)}"
-              data-variant-idx="${idx}"
-            >${escapeHtml(v.label)}</button>
-          `).join("")}
-        </div>
-        <div class="card-actions">
-          <button type="button" class="add-bag-btn" data-add-id="${escapeHtml(p.id)}">
-            <span>Add to bag</span>
-            <span>+</span>
-          </button>
-          <button type="button" class="inspect-btn" data-inspect="${escapeHtml(p.id)}">Details</button>
+
+        <div class="card-body">
+          <div class="card-top-meta">
+            <span>${escapeHtml(p.region)} · ${escapeHtml(p.altitude)}</span>
+            <span class="card-rating"><span>★</span> ${p.rating.toFixed(1)} (${p.reviewsCount})</span>
+          </div>
+
+          <h3 class="card-title" data-quick-view="${escapeHtml(p.id)}">${escapeHtml(p.name)}</h3>
+          <div class="card-brand-line">Pahad Roots · ${escapeHtml(p.badge)}</div>
+
+          <div class="card-variants" role="group" aria-label="Weight options for ${escapeHtml(p.name)}">
+            ${p.variants.map((opt, idx) => `
+              <button type="button" class="var-chip ${idx === varIdx ? "active" : ""}" data-card-var="${escapeHtml(p.id)}" data-var-idx="${idx}">
+                ${escapeHtml(opt.label)}
+              </button>
+            `).join("")}
+          </div>
+
+          <div class="card-price-line">
+            <strong>₹${v.price}</strong>
+            <del>₹${v.mrp}</del>
+            <span class="save-off">${savePct}% off</span>
+          </div>
+
+          <button type="button" class="card-add-btn" data-add-id="${escapeHtml(p.id)}">Add to Cart</button>
         </div>
       </article>
     `;
   }).join("");
 }
 
+function resetAllFilters() {
+  state.search = "";
+  state.navCategory = "all";
+  state.regionPill = "all";
+  state.inStockOnly = true;
+  state.travelOnly = false;
+  state.maxPrice = 1000;
+  state.checkedCategories = [];
+  state.checkedRegions = [];
+  state.sortBy = "featured";
+
+  $("#headerSearchInput").value = "";
+  $("#filterInStock").checked = true;
+  $("#filterTravelReady").checked = false;
+  $("#priceSlider").value = "1000";
+  $("#priceMaxDisplay").textContent = "Up to ₹1,000";
+  $("#sortSelect").value = "featured";
+
+  $$('input[name="catFilter"]').forEach((c) => { c.checked = false; });
+  $$('input[name="regFilter"]').forEach((c) => { c.checked = false; });
+  $$(".nav-cat[data-nav-cat]").forEach((b) => b.classList.toggle("active", b.dataset.navCat === "all"));
+  $$(".region-pill").forEach((b) => b.classList.toggle("active", b.dataset.region === "all"));
+  $$(".preset-chip").forEach((b) => b.classList.toggle("active", Number(b.dataset.maxPrice) === 1000));
+  $("#regionNote").textContent = REGION_NOTES.all;
+  renderProducts();
+}
+
 // Cart Management
 function addToCart(productId, variantIdx, qty = 1) {
-  const product = PRODUCTS.find((p) => p.id === productId);
-  if (!product) return;
-  const variant = product.variants[variantIdx] || product.variants[0];
-  const existing = state.cart.find((item) => item.id === productId && item.variantLabel === variant.label);
+  const p = PRODUCTS.find((item) => item.id === productId);
+  if (!p) return;
+  const v = p.variants[variantIdx] || p.variants[0];
+  const existing = state.cart.find((item) => item.id === productId && item.variantLabel === v.label);
   if (existing) {
     existing.qty += qty;
   } else {
     state.cart.push({
-      id: product.id,
-      name: product.name,
-      image: product.image,
-      variantLabel: variant.label,
-      price: variant.price,
+      id: p.id,
+      name: p.name,
+      image: p.image,
+      variantLabel: v.label,
+      price: v.price,
+      mrp: v.mrp,
       qty
     });
   }
-  saveJson(STORAGE_KEYS.cart, state.cart);
+  saveJson(STORAGE.cart, state.cart);
   renderCart();
+
   const badge = $("#cartCount");
   badge.classList.add("bump");
   setTimeout(() => badge.classList.remove("bump"), 220);
-  showToast(`Added ${product.name} (${variant.label}) to bag`);
+  showToast(`Added ${p.name} (${v.label}) to cart`);
 }
 
 function renderCart() {
-  const totalCount = state.cart.reduce((sum, item) => sum + item.qty, 0);
-  const subtotal = state.cart.reduce((sum, item) => sum + item.qty * item.price, 0);
-  const shipping = subtotal === 0 || subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : STANDARD_SHIPPING_FEE;
+  const count = state.cart.reduce((n, i) => n + i.qty, 0);
+  const subtotal = state.cart.reduce((s, i) => s + i.qty * i.price, 0);
+  const mrpTotal = state.cart.reduce((s, i) => s + i.qty * (i.mrp || i.price), 0);
+  const savings = Math.max(0, mrpTotal - subtotal);
+  const shipping = subtotal === 0 || subtotal >= FREE_SHIPPING_MIN ? 0 : SHIPPING_FEE;
   const grandTotal = subtotal + shipping;
 
-  $("#cartCount").textContent = String(totalCount);
-  $("#drawerCount").textContent = `(${totalCount})`;
+  $("#cartCount").textContent = String(count);
+  $("#drawerCount").textContent = `(${count})`;
+  $("#cartSavings").textContent = `₹${savings}`;
   $("#cartSubtotal").textContent = `₹${subtotal}`;
   $("#cartShipping").textContent = subtotal === 0 ? "₹0" : shipping === 0 ? "Free" : `₹${shipping}`;
   $("#cartTotal").textContent = `₹${grandTotal}`;
 
-  const pct = Math.min(100, Math.round((subtotal / FREE_SHIPPING_THRESHOLD) * 100));
+  const pct = Math.min(100, Math.round((subtotal / FREE_SHIPPING_MIN) * 100));
   $("#shippingFill").style.width = `${pct}%`;
   if (subtotal === 0) {
-    $("#shippingText").textContent = `Add ₹${FREE_SHIPPING_THRESHOLD} for free eco-parcel shipping`;
-  } else if (subtotal >= FREE_SHIPPING_THRESHOLD) {
-    $("#shippingText").textContent = "Unlocked free plastic-minimal mountain parcel shipping.";
+    $("#shippingText").textContent = `Add ₹${FREE_SHIPPING_MIN} for free eco-parcel shipping`;
+  } else if (subtotal >= FREE_SHIPPING_MIN) {
+    $("#shippingText").textContent = "Unlocked free Pahad Roots eco-parcel delivery.";
   } else {
-    $("#shippingText").textContent = `Add ₹${FREE_SHIPPING_THRESHOLD - subtotal} more for free eco-parcel shipping`;
+    $("#shippingText").textContent = `Add ₹${FREE_SHIPPING_MIN - subtotal} more for free eco-parcel shipping`;
   }
 
-  const itemsWrap = $("#cartItems");
+  const wrap = $("#cartItems");
   if (!state.cart.length) {
-    itemsWrap.innerHTML = `<p class="cart-empty">Your bag is waiting for fresh Uttarakhand harvests. Try adding Mandua flour or the Himalayan Trail &amp; Travel Pack.</p>`;
+    wrap.innerHTML = `<p class="cart-empty">Your cart is empty. Try our labeled Ashwagandha, Lavender Oil, Ladakh Seabuckthorn, or the Trail &amp; Travel Pack.</p>`;
     $("#openCheckoutBtn").disabled = true;
     $("#openCheckoutBtn").style.opacity = "0.55";
     if ($("#orderConfirmation").hidden) {
@@ -424,17 +665,17 @@ function renderCart() {
   } else {
     $("#openCheckoutBtn").disabled = false;
     $("#openCheckoutBtn").style.opacity = "1";
-    itemsWrap.innerHTML = state.cart.map((item, idx) => `
+    wrap.innerHTML = state.cart.map((item, idx) => `
       <div class="cart-row">
         <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}">
         <div class="cart-row-info">
           <strong>${escapeHtml(item.name)}</strong>
-          <small>${escapeHtml(item.variantLabel)} · ₹${item.price}</small>
+          <small>${escapeHtml(item.variantLabel)} · ₹${item.price} each</small>
         </div>
         <div class="cart-row-controls">
-          <button type="button" data-cart-action="minus" data-idx="${idx}" aria-label="Decrease quantity of ${escapeHtml(item.name)}">−</button>
+          <button type="button" data-cart-act="minus" data-idx="${idx}" aria-label="Decrease ${escapeHtml(item.name)}">−</button>
           <span>${item.qty}</span>
-          <button type="button" data-cart-action="plus" data-idx="${idx}" aria-label="Increase quantity of ${escapeHtml(item.name)}">+</button>
+          <button type="button" data-cart-act="plus" data-idx="${idx}" aria-label="Increase ${escapeHtml(item.name)}">+</button>
         </div>
       </div>
     `).join("");
@@ -454,63 +695,65 @@ function closeCart() {
   $("#cartPanel").setAttribute("aria-hidden", "true");
 }
 
-// Product Quick-View Modal
-function renderModalInfo() {
-  const product = PRODUCTS.find((p) => p.id === state.modalProductId);
-  if (!product) return;
+// Quick View Modal
+function renderModalTab() {
+  const p = PRODUCTS.find((x) => x.id === state.modalProductId);
+  if (!p) return;
   const panel = $("#modalInfoPanel");
-  const tab = state.modalTab;
-
-  if (tab === "nutrition") {
-    panel.innerHTML = `<ul>${product.details.nutrition.map((line) => `<li>${escapeHtml(line)}</li>`).join("")}</ul>`;
-  } else if (tab === "usage") {
-    panel.innerHTML = `<p>${escapeHtml(product.details.usage)}</p>`;
+  if (state.modalTab === "benefits") {
+    panel.innerHTML = `<ul>${p.details.benefits.map((b) => `<li>${escapeHtml(b)}</li>`).join("")}</ul>`;
+  } else if (state.modalTab === "usage") {
+    panel.innerHTML = `<p>${escapeHtml(p.details.usage)}</p>`;
   } else {
-    panel.innerHTML = `<p>${escapeHtml(product.details.storage)}</p>`;
+    panel.innerHTML = `<p>${escapeHtml(p.details.origin)}</p>`;
   }
-
-  $$(".info-tab").forEach((btn) => {
-    const active = btn.dataset.infoTab === tab;
-    btn.classList.toggle("active", active);
-    btn.setAttribute("aria-selected", String(active));
+  $$(".info-tab").forEach((t) => {
+    const active = t.dataset.infoTab === state.modalTab;
+    t.classList.toggle("active", active);
+    t.setAttribute("aria-selected", String(active));
   });
 }
 
-function openProductModal(productId) {
-  const product = PRODUCTS.find((p) => p.id === productId);
-  if (!product) return;
+function openModal(productId) {
+  const p = PRODUCTS.find((x) => x.id === productId);
+  if (!p) return;
   state.modalProductId = productId;
-  state.modalVariantIdx = state.selectedVariants[productId] || 0;
+  state.modalVariantIdx = state.selectedVariant[productId] || 0;
   state.modalQty = 1;
-  state.modalTab = "nutrition";
+  state.modalTab = "benefits";
 
-  $("#modalImg").src = product.image;
-  $("#modalImg").alt = product.alt;
-  $("#modalBadge").textContent = product.tag;
-  $("#modalOrigin").textContent = product.origin;
-  $("#modalTitle").textContent = product.name;
-  $("#modalDesc").textContent = product.short;
+  $("#modalImg").src = p.image;
+  $("#modalImg").alt = p.alt;
+  $("#modalTag").textContent = p.badge;
+  $("#modalOrigin").textContent = `Pahad Roots · ${p.region} · ${p.altitude}`;
+  $("#modalTitle").textContent = p.name;
+  $("#modalRating").textContent = `★ ${p.rating.toFixed(1)} · ${p.reviewsCount} customer ratings`;
+  $("#modalDesc").textContent = p.short;
   $("#modalQtyValue").textContent = "1";
 
-  const renderModalVariants = () => {
-    const chosen = product.variants[state.modalVariantIdx] || product.variants[0];
-    $("#modalPrice").textContent = `₹${chosen.price * state.modalQty}`;
-    $("#modalVariants").innerHTML = product.variants.map((v, idx) => `
-      <button type="button" class="modal-variant-btn ${idx === state.modalVariantIdx ? "active" : ""}" data-modal-var="${idx}">
-        ${escapeHtml(v.label)} · ₹${v.price}
+  const syncModalPricing = () => {
+    const v = p.variants[state.modalVariantIdx] || p.variants[0];
+    const save = getDiscountPct(v);
+    $("#modalSalePrice").textContent = `₹${v.price}`;
+    $("#modalMrpPrice").textContent = `₹${v.mrp}`;
+    $("#modalSaveBadge").textContent = `Save ${save}%`;
+    $("#modalBtnTotal").textContent = `₹${v.price * state.modalQty}`;
+    $("#modalVariants").innerHTML = p.variants.map((opt, idx) => `
+      <button type="button" class="modal-var-btn ${idx === state.modalVariantIdx ? "active" : ""}" data-modal-var="${idx}">
+        ${escapeHtml(opt.label)} · ₹${opt.price}
       </button>
     `).join("");
   };
 
-  renderModalVariants();
-  renderModalInfo();
+  syncModalPricing();
+  renderModalTab();
 
   $("#modalVariants").onclick = (e) => {
     const btn = e.target.closest("[data-modal-var]");
     if (!btn) return;
     state.modalVariantIdx = Number(btn.dataset.modalVar);
-    state.selectedVariants[productId] = state.modalVariantIdx;
-    renderModalVariants();
+    state.selectedVariant[productId] = state.modalVariantIdx;
+    syncModalPricing();
     renderProducts();
   };
 
@@ -518,56 +761,54 @@ function openProductModal(productId) {
   $("#productModal").setAttribute("aria-hidden", "false");
 }
 
-function closeProductModal() {
+function closeModal() {
   $("#productModal").classList.remove("open");
   $("#productModal").setAttribute("aria-hidden", "true");
 }
 
 // Origin Explorer
 function renderOrigin(key) {
-  const info = ORIGIN_INFO[key];
-  if (!info) return;
+  const data = ORIGIN_STORY_DATA[key];
+  if (!data) return;
   $("#originPanel").innerHTML = `
-    <h4>${escapeHtml(info.title)}</h4>
-    <p>${escapeHtml(info.body)}</p>
-    <span class="origin-meta">${escapeHtml(info.meta)}</span>
+    <h4>${escapeHtml(data.title)}</h4>
+    <p>${escapeHtml(data.body)}</p>
+    <span>${escapeHtml(data.meta)}</span>
   `;
-  $$(".origin-tab").forEach((btn) => {
-    const active = btn.dataset.origin === key;
-    btn.classList.toggle("active", active);
-    btn.setAttribute("aria-selected", String(active));
+  $$(".origin-tab").forEach((t) => {
+    const active = t.dataset.origin === key;
+    t.classList.toggle("active", active);
+    t.setAttribute("aria-selected", String(active));
   });
 }
 
 // Customer Responses
 function renderResponses() {
-  const feed = $("#responseFeed");
   const total = state.responses.length;
   const avg = total
     ? (state.responses.reduce((s, r) => s + Number(r.rating || 5), 0) / total).toFixed(1)
     : "5.0";
-
   $("#avgRatingValue").textContent = avg;
   $("#responseCountLabel").textContent = `Based on ${total} customer response${total === 1 ? "" : "s"}`;
 
-  feed.innerHTML = state.responses.map((item) => {
-    const voted = state.votedHelpful.includes(item.id);
-    const stars = "★".repeat(item.rating) + "☆".repeat(5 - item.rating);
+  $("#responseFeed").innerHTML = state.responses.map((r) => {
+    const voted = state.votedHelpful.includes(r.id);
+    const stars = "★".repeat(r.rating) + "☆".repeat(5 - r.rating);
     return `
       <article class="response-card">
-        <div class="response-card-top">
-          <div class="response-author">
-            <strong>${escapeHtml(item.name)}</strong>
-            <span>${escapeHtml(item.city)} · ${escapeHtml(item.product)}</span>
+        <div class="response-top">
+          <div>
+            <strong>${escapeHtml(r.name)}</strong>
+            <span>${escapeHtml(r.city)} · ${escapeHtml(r.product)}</span>
           </div>
-          <span class="response-tag">${escapeHtml(item.type)}</span>
+          <span class="resp-badge">${escapeHtml(r.type)}</span>
         </div>
-        <div class="response-stars" aria-label="${item.rating} out of 5 stars">${stars}</div>
-        <p>${escapeHtml(item.comment)}</p>
-        <div class="response-card-foot">
-          <span>${escapeHtml(item.date)}</span>
-          <button type="button" class="helpful-btn ${voted ? "voted" : ""}" data-helpful-id="${escapeHtml(item.id)}">
-            ${voted ? "Helpful ✓" : "Helpful"} (${item.helpful})
+        <div class="resp-stars" aria-label="${r.rating} out of 5 stars">${stars}</div>
+        <p>${escapeHtml(r.comment)}</p>
+        <div class="response-foot">
+          <span>${escapeHtml(r.date)}</span>
+          <button type="button" class="helpful-btn ${voted ? "voted" : ""}" data-helpful-id="${escapeHtml(r.id)}">
+            ${voted ? "Helpful ✓" : "Helpful"} (${r.helpful})
           </button>
         </div>
       </article>
@@ -575,176 +816,281 @@ function renderResponses() {
   }).join("");
 }
 
-function updateStarPicker(rating) {
-  state.formRating = rating;
-  $("#starHint").textContent = `${rating} / 5`;
-  $$(".star-btn").forEach((btn) => {
-    btn.classList.toggle("active", Number(btn.dataset.rating) <= rating);
+function setStarRating(val) {
+  state.formRating = val;
+  $("#starHint").textContent = `${val} / 5`;
+  $$("#starPicker .star-btn").forEach((b) => {
+    b.classList.toggle("active", Number(b.dataset.rating) <= val);
   });
 }
 
-// Event Listeners
+function openMobileFilters() {
+  $("#filterSidebar").classList.add("open");
+  $("#filterBackdrop").hidden = false;
+}
+
+function closeMobileFilters() {
+  $("#filterSidebar").classList.remove("open");
+  $("#filterBackdrop").hidden = true;
+}
+
 function bindEvents() {
-  // Mobile nav
+  // Mobile nav toggle
   $("#menuToggle").addEventListener("click", () => {
-    const open = $("#nav").classList.toggle("open");
+    const open = $("#subNav").classList.toggle("open");
     $("#menuToggle").setAttribute("aria-expanded", String(open));
   });
-  $$("#nav a").forEach((link) => {
-    link.addEventListener("click", () => {
-      $("#nav").classList.remove("open");
-      $("#menuToggle").setAttribute("aria-expanded", "false");
-    });
-  });
 
-  // Search shortcut
-  $("#searchShortcut").addEventListener("click", () => {
-    $("#shop").scrollIntoView({ behavior: "smooth" });
-    setTimeout(() => $("#productSearch").focus(), 250);
-  });
-
-  // Intent pills
-  $("#intentPills").addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-intent]");
-    if (!btn) return;
-    state.intent = btn.dataset.intent;
-    $$("#intentPills .intent-pill").forEach((p) => p.classList.toggle("active", p === btn));
-    $("#intentNote").textContent = INTENT_NOTES[state.intent] || INTENT_NOTES.all;
-    renderProducts();
-  });
-
-  // Category tabs
-  $("#categoryTabs").addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-category]");
-    if (!btn) return;
-    state.category = btn.dataset.category;
-    $$("#categoryTabs .cat-tab").forEach((t) => {
-      const active = t === btn;
-      t.classList.toggle("active", active);
-      t.setAttribute("aria-selected", String(active));
-    });
-    renderProducts();
-  });
-
-  // Search & Sort
-  $("#productSearch").addEventListener("input", (e) => {
+  // Header search
+  $("#headerSearchInput").addEventListener("input", (e) => {
     state.search = e.target.value;
     renderProducts();
   });
-  $("#productSort").addEventListener("change", (e) => {
-    state.sort = e.target.value;
-    renderProducts();
-  });
-  $("#resetFiltersBtn").addEventListener("click", () => {
-    state.category = "all";
-    state.intent = "all";
-    state.search = "";
-    state.sort = "featured";
-    $("#productSearch").value = "";
-    $("#productSort").value = "featured";
-    $$("#categoryTabs .cat-tab").forEach((t) => {
-      const isAll = t.dataset.category === "all";
-      t.classList.toggle("active", isAll);
-      t.setAttribute("aria-selected", String(isAll));
+
+  // Sub-nav category selection
+  $$(".nav-cat[data-nav-cat]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.navCategory = btn.dataset.navCat;
+      state.checkedCategories = [];
+      $$('input[name="catFilter"]').forEach((c) => { c.checked = false; });
+      $$(".nav-cat[data-nav-cat]").forEach((b) => b.classList.toggle("active", b === btn));
+      $("#subNav").classList.remove("open");
+      $("#menuToggle").setAttribute("aria-expanded", "false");
+      renderProducts();
+      $("#collection").scrollIntoView({ behavior: "smooth" });
     });
-    $$("#intentPills .intent-pill").forEach((p) => p.classList.toggle("active", p.dataset.intent === "all"));
-    $("#intentNote").textContent = INTENT_NOTES.all;
+  });
+
+  // Shop by Region dropdown
+  $("#regionDropdownBtn").addEventListener("click", (e) => {
+    e.stopPropagation();
+    const menu = $("#regionMenu");
+    const open = menu.hidden;
+    menu.hidden = !open;
+    $("#regionDropdownBtn").setAttribute("aria-expanded", String(open));
+  });
+
+  $("#regionMenu").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-nav-region]");
+    if (!btn) return;
+    const reg = btn.dataset.navRegion;
+    state.regionPill = reg;
+    state.checkedRegions = [];
+    $$('input[name="regFilter"]').forEach((c) => { c.checked = false; });
+    $$(".region-pill").forEach((p) => p.classList.toggle("active", p.dataset.region === reg));
+    $("#regionNote").textContent = REGION_NOTES[reg] || REGION_NOTES.all;
+    $("#regionMenu").hidden = true;
+    $("#regionDropdownBtn").setAttribute("aria-expanded", "false");
+    renderProducts();
+    $("#collection").scrollIntoView({ behavior: "smooth" });
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest(".region-dropdown-wrap")) {
+      $("#regionMenu").hidden = true;
+      $("#regionDropdownBtn").setAttribute("aria-expanded", "false");
+    }
+  });
+
+  // Region Pills Bar
+  $("#regionPills").addEventListener("click", (e) => {
+    const btn = e.target.closest(".region-pill");
+    if (!btn) return;
+    const reg = btn.dataset.region;
+    state.regionPill = reg;
+    state.checkedRegions = [];
+    $$('input[name="regFilter"]').forEach((c) => { c.checked = false; });
+    $$(".region-pill").forEach((p) => p.classList.toggle("active", p === btn));
+    $("#regionNote").textContent = REGION_NOTES[reg] || REGION_NOTES.all;
     renderProducts();
   });
 
-  // Product Grid delegation
+  // Sidebar Filters
+  $("#filterInStock").addEventListener("change", (e) => {
+    state.inStockOnly = e.target.checked;
+    renderProducts();
+  });
+
+  $("#filterTravelReady").addEventListener("change", (e) => {
+    state.travelOnly = e.target.checked;
+    renderProducts();
+  });
+
+  $("#priceSlider").addEventListener("input", (e) => {
+    state.maxPrice = Number(e.target.value);
+    $("#priceMaxDisplay").textContent = `Up to ₹${state.maxPrice}`;
+    $$(".preset-chip").forEach((b) => b.classList.toggle("active", Number(b.dataset.maxPrice) === state.maxPrice));
+    renderProducts();
+  });
+
+  $$(".preset-chip").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.maxPrice = Number(btn.dataset.maxPrice);
+      $("#priceSlider").value = String(state.maxPrice);
+      $("#priceMaxDisplay").textContent = `Up to ₹${state.maxPrice}`;
+      $$(".preset-chip").forEach((b) => b.classList.toggle("active", b === btn));
+      renderProducts();
+    });
+  });
+
+  $("#sidebarCategoryList").addEventListener("change", () => {
+    state.checkedCategories = $$('input[name="catFilter"]:checked').map((c) => c.value);
+    if (state.checkedCategories.length) {
+      state.navCategory = "all";
+      $$(".nav-cat[data-nav-cat]").forEach((b) => b.classList.remove("active"));
+    }
+    renderProducts();
+  });
+
+  $("#sidebarRegionList").addEventListener("change", () => {
+    state.checkedRegions = $$('input[name="regFilter"]:checked').map((c) => c.value);
+    if (state.checkedRegions.length) {
+      state.regionPill = "all";
+      $$(".region-pill").forEach((b) => b.classList.remove("active"));
+    }
+    renderProducts();
+  });
+
+  $("#clearAllFilters").addEventListener("click", resetAllFilters);
+  $("#emptyResetBtn").addEventListener("click", resetAllFilters);
+
+  $("#openFilterBtn").addEventListener("click", openMobileFilters);
+  $("#closeFilterBtn").addEventListener("click", closeMobileFilters);
+  $("#filterBackdrop").addEventListener("click", closeMobileFilters);
+
+  // Active chips removal
+  $("#activeChips").addEventListener("click", (e) => {
+    const chip = e.target.closest("[data-remove-chip]");
+    if (!chip) return;
+    const key = chip.dataset.removeChip;
+    if (key === "search") {
+      state.search = "";
+      $("#headerSearchInput").value = "";
+    } else if (key === "navCat") {
+      state.navCategory = "all";
+      $$(".nav-cat[data-nav-cat]").forEach((b) => b.classList.toggle("active", b.dataset.navCat === "all"));
+    } else if (key === "regPill") {
+      state.regionPill = "all";
+      $$(".region-pill").forEach((b) => b.classList.toggle("active", b.dataset.region === "all"));
+      $("#regionNote").textContent = REGION_NOTES.all;
+    } else if (key === "travel") {
+      state.travelOnly = false;
+      $("#filterTravelReady").checked = false;
+    } else if (key === "price") {
+      state.maxPrice = 1000;
+      $("#priceSlider").value = "1000";
+      $("#priceMaxDisplay").textContent = "Up to ₹1,000";
+      $$(".preset-chip").forEach((b) => b.classList.toggle("active", Number(b.dataset.maxPrice) === 1000));
+    } else if (key.startsWith("cat:")) {
+      const cat = key.slice(4);
+      state.checkedCategories = state.checkedCategories.filter((x) => x !== cat);
+      const box = $(`input[name="catFilter"][value="${cat}"]`);
+      if (box) box.checked = false;
+    } else if (key.startsWith("reg:")) {
+      const reg = key.slice(4);
+      state.checkedRegions = state.checkedRegions.filter((x) => x !== reg);
+      const box = $(`input[name="regFilter"][value="${reg}"]`);
+      if (box) box.checked = false;
+    }
+    renderProducts();
+  });
+
+  // Sort
+  $("#sortSelect").addEventListener("change", (e) => {
+    state.sortBy = e.target.value;
+    renderProducts();
+  });
+
+  // Product Grid Actions
   $("#productGrid").addEventListener("click", (e) => {
-    const varBtn = e.target.closest("[data-card-variant]");
+    const varBtn = e.target.closest("[data-card-var]");
     if (varBtn) {
-      const id = varBtn.dataset.cardVariant;
-      state.selectedVariants[id] = Number(varBtn.dataset.variantIdx);
+      state.selectedVariant[varBtn.dataset.cardVar] = Number(varBtn.dataset.varIdx);
       renderProducts();
       return;
     }
     const addBtn = e.target.closest("[data-add-id]");
     if (addBtn) {
       const id = addBtn.dataset.addId;
-      addToCart(id, state.selectedVariants[id] || 0, 1);
+      addToCart(id, state.selectedVariant[id] || 0, 1);
       return;
     }
-    const inspectBtn = e.target.closest("[data-inspect]");
-    if (inspectBtn) {
-      openProductModal(inspectBtn.dataset.inspect);
+    const qvBtn = e.target.closest("[data-quick-view]");
+    if (qvBtn) {
+      openModal(qvBtn.dataset.quickView);
     }
   });
 
-  // Travel Spotlight interactions
-  $$("[data-travel-variant]").forEach((btn) => {
+  // Travel Spotlight
+  $$("[data-travel-idx]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      const idx = Number(btn.dataset.travelVariant);
-      state.travelSpotlightVariant = idx;
-      $$("[data-travel-variant]").forEach((b) => b.classList.toggle("active", b === btn));
-      const travelProd = PRODUCTS.find((p) => p.id === "travel-harvest-pack");
-      if (travelProd) {
-        $("#travelSelectedPrice").textContent = `₹${travelProd.variants[idx].price}`;
-      }
+      const idx = Number(btn.dataset.travelIdx);
+      state.travelSpotlightIdx = idx;
+      $$("[data-travel-idx]").forEach((b) => b.classList.toggle("active", b === btn));
+      const tp = PRODUCTS.find((x) => x.id === "travel-harvest-pack");
+      if (tp) $("#travelPriceLabel").textContent = `₹${tp.variants[idx].price}`;
     });
   });
 
-  $("#addTravelPackBtn").addEventListener("click", () => {
-    addToCart("travel-harvest-pack", state.travelSpotlightVariant, 1);
+  $("#addTravelBtn").addEventListener("click", () => {
+    addToCart("travel-harvest-pack", state.travelSpotlightIdx, 1);
   });
 
-  $("#inspectTravelPackBtn").addEventListener("click", () => {
-    openProductModal("travel-harvest-pack");
+  $("#inspectTravelBtn").addEventListener("click", () => {
+    openModal("travel-harvest-pack");
   });
 
-  // Modal interactions
-  $("#closeModal").addEventListener("click", closeProductModal);
-  $("[data-close-modal]").addEventListener("click", closeProductModal);
+  // Modal Controls
+  $("#closeModal").addEventListener("click", closeModal);
+  $("[data-close-modal]").addEventListener("click", closeModal);
   $$(".info-tab").forEach((btn) => {
     btn.addEventListener("click", () => {
       state.modalTab = btn.dataset.infoTab;
-      renderModalInfo();
+      renderModalTab();
     });
   });
   $("#modalQtyMinus").addEventListener("click", () => {
     if (state.modalQty > 1) {
       state.modalQty--;
       $("#modalQtyValue").textContent = String(state.modalQty);
-      const product = PRODUCTS.find((p) => p.id === state.modalProductId);
-      if (product) $("#modalPrice").textContent = `₹${product.variants[state.modalVariantIdx].price * state.modalQty}`;
+      const p = PRODUCTS.find((x) => x.id === state.modalProductId);
+      if (p) $("#modalBtnTotal").textContent = `₹${p.variants[state.modalVariantIdx].price * state.modalQty}`;
     }
   });
   $("#modalQtyPlus").addEventListener("click", () => {
     if (state.modalQty < 15) {
       state.modalQty++;
       $("#modalQtyValue").textContent = String(state.modalQty);
-      const product = PRODUCTS.find((p) => p.id === state.modalProductId);
-      if (product) $("#modalPrice").textContent = `₹${product.variants[state.modalVariantIdx].price * state.modalQty}`;
+      const p = PRODUCTS.find((x) => x.id === state.modalProductId);
+      if (p) $("#modalBtnTotal").textContent = `₹${p.variants[state.modalVariantIdx].price * state.modalQty}`;
     }
   });
   $("#modalAddBtn").addEventListener("click", () => {
     if (!state.modalProductId) return;
     addToCart(state.modalProductId, state.modalVariantIdx, state.modalQty);
-    closeProductModal();
+    closeModal();
   });
 
-  // Origin explorer
+  // Origin Explorer
   $$(".origin-tab").forEach((btn) => {
     btn.addEventListener("click", () => renderOrigin(btn.dataset.origin));
   });
 
-  // Cart drawer & checkout
+  // Cart Drawer & Checkout
   $("#cartButton").addEventListener("click", openCart);
   $("#closeCart").addEventListener("click", closeCart);
   $("#cartBackdrop").addEventListener("click", closeCart);
 
   $("#cartItems").addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-cart-action]");
+    const btn = e.target.closest("[data-cart-act]");
     if (!btn) return;
     const idx = Number(btn.dataset.idx);
     const item = state.cart[idx];
     if (!item) return;
-    if (btn.dataset.cartAction === "plus") item.qty++;
+    if (btn.dataset.cartAct === "plus") item.qty++;
     else item.qty--;
     if (item.qty <= 0) state.cart.splice(idx, 1);
-    saveJson(STORAGE_KEYS.cart, state.cart);
+    saveJson(STORAGE.cart, state.cart);
     renderCart();
   });
 
@@ -768,20 +1114,19 @@ function bindEvents() {
     if (!name || !phone || !pin || !addr) return;
 
     const subtotal = state.cart.reduce((s, i) => s + i.qty * i.price, 0);
-    const shipping = subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : STANDARD_SHIPPING_FEE;
+    const shipping = subtotal >= FREE_SHIPPING_MIN ? 0 : SHIPPING_FEE;
     const total = subtotal + shipping;
     const ref = `PR-${new Date().getFullYear()}-${String(Math.floor(1000 + Math.random() * 9000))}`;
 
     const lines = state.cart.map((i) => `• ${i.qty}× ${i.name} (${i.variantLabel}) — ₹${i.qty * i.price}`).join("\n");
-    state.lastConfirmedSummary = `Pahad Roots Order Request (${ref})\nCustomer: ${name} (${phone})\nDelivery: ${addr}, PIN ${pin}\n${lines}\nEstimated Total: ₹${total}`;
+    state.lastOrderText = `Pahad Roots Order Request (${ref})\nName: ${name} (${phone})\nAddress: ${addr}, PIN ${pin}\n${lines}\nTotal: ₹${total}`;
 
     $("#confirmRef").textContent = `Ref #${ref}`;
-    $("#confirmSummary").textContent = `Thank you, ${name}. Your request for ${state.cart.reduce((n, i) => n + i.qty, 0)} farm item(s) (₹${total}) to PIN ${pin} is ready for dispatch confirmation.`;
+    $("#confirmSummary").textContent = `Thank you, ${name}. Your Pahad Roots request (${state.cart.reduce((n, i) => n + i.qty, 0)} item(s), ₹${total}) to PIN ${pin} is ready.`;
 
     state.cart = [];
-    saveJson(STORAGE_KEYS.cart, state.cart);
+    saveJson(STORAGE.cart, state.cart);
     renderCart();
-
     $("#checkoutForm").hidden = true;
     $("#checkoutForm").reset();
     $("#openCheckoutBtn").hidden = true;
@@ -790,20 +1135,18 @@ function bindEvents() {
   });
 
   $("#copyOrderBtn").addEventListener("click", async () => {
-    if (!state.lastConfirmedSummary) return;
+    if (!state.lastOrderText) return;
     try {
-      await navigator.clipboard.writeText(state.lastConfirmedSummary);
-      showToast("Order summary copied to clipboard");
+      await navigator.clipboard.writeText(state.lastOrderText);
+      showToast("Order summary copied");
     } catch {
-      showToast("Unable to access clipboard automatically");
+      showToast("Could not copy automatically");
     }
   });
 
-  $("#startNewOrderBtn").addEventListener("click", () => {
-    closeCart();
-  });
+  $("#continueShoppingBtn").addEventListener("click", closeCart);
 
-  // Customer Responses & Helpful votes
+  // Customer Responses
   $("#responseFeed").addEventListener("click", (e) => {
     const btn = e.target.closest("[data-helpful-id]");
     if (!btn) return;
@@ -817,13 +1160,13 @@ function bindEvents() {
       state.votedHelpful.push(id);
       entry.helpful += 1;
     }
-    saveJson(STORAGE_KEYS.helpful, state.votedHelpful);
-    saveJson(STORAGE_KEYS.responses, state.responses);
+    saveJson(STORAGE.helpful, state.votedHelpful);
+    saveJson(STORAGE.responses, state.responses);
     renderResponses();
   });
 
-  $$("#starPicker .star-btn").forEach((btn) => {
-    btn.addEventListener("click", () => updateStarPicker(Number(btn.dataset.rating)));
+  $$("#starPicker .star-btn").forEach((b) => {
+    b.addEventListener("click", () => setStarRating(Number(b.dataset.rating)));
   });
 
   $("#responseForm").addEventListener("submit", (e) => {
@@ -833,14 +1176,12 @@ function bindEvents() {
     const type = $("#respType").value;
     const product = $("#respProduct").value;
     const comment = $("#respComment").value.trim();
-
     if (!name || !city || !comment) {
       $("#responseFormStatus").textContent = "Please fill in your name, city, and message.";
       return;
     }
-
-    const newEntry = {
-      id: `resp-${Date.now()}`,
+    state.responses.unshift({
+      id: `r-${Date.now()}`,
       name,
       city,
       type,
@@ -849,15 +1190,36 @@ function bindEvents() {
       comment,
       date: "Just now",
       helpful: 0
-    };
-
-    state.responses.unshift(newEntry);
-    saveJson(STORAGE_KEYS.responses, state.responses);
+    });
+    saveJson(STORAGE.responses, state.responses);
     renderResponses();
     e.target.reset();
-    updateStarPicker(5);
-    $("#responseFormStatus").textContent = "Thank you — your response has been added above.";
-    showToast("Customer response published");
+    setStarRating(5);
+    $("#responseFormStatus").textContent = "Thank you — your response is now live above.";
+    showToast("Response published");
+  });
+
+  // Footer filter links
+  $$("[data-footer-cat]").forEach((link) => {
+    link.addEventListener("click", () => {
+      state.navCategory = link.dataset.footerCat;
+      state.checkedCategories = [];
+      $$('input[name="catFilter"]').forEach((c) => { c.checked = false; });
+      $$(".nav-cat[data-nav-cat]").forEach((b) => b.classList.toggle("active", b.dataset.navCat === state.navCategory));
+      renderProducts();
+    });
+  });
+
+  $$("[data-footer-reg]").forEach((link) => {
+    link.addEventListener("click", () => {
+      const reg = link.dataset.footerReg;
+      state.regionPill = reg;
+      state.checkedRegions = [];
+      $$('input[name="regFilter"]').forEach((c) => { c.checked = false; });
+      $$(".region-pill").forEach((b) => b.classList.toggle("active", b.dataset.region === reg));
+      $("#regionNote").textContent = REGION_NOTES[reg] || REGION_NOTES.all;
+      renderProducts();
+    });
   });
 
   // Newsletter
@@ -865,21 +1227,20 @@ function bindEvents() {
     e.preventDefault();
     const email = $("#newsletterEmail").value.trim();
     if (!email) return;
-    $("#newsletterStatus").textContent = `Thanks — ${email} is noted for the next seasonal harvest dispatch list.`;
+    $("#newsletterStatus").textContent = `Thanks — ${email} has been added to seasonal dispatch updates.`;
     e.target.reset();
-    showToast("Subscribed to seasonal harvest notes");
+    showToast("Subscribed to seasonal updates");
   });
 
-  // Escape key closes overlays
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
-      closeProductModal();
+      closeModal();
       closeCart();
+      closeMobileFilters();
     }
   });
 }
 
-// Init
 $("#year").textContent = String(new Date().getFullYear());
 renderProducts();
 renderCart();
