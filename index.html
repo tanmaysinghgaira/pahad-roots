@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1E3528">
+  <meta name="description" content="Pahad Roots — Minimalist farm-to-home store for GI-heritage Uttarakhand grains, wild forest honey, Buransh tea, Jakhya spices, and travel-ready Himalayan trail harvests.">
+  <title>Pahad Roots — Uttarakhand Farm Harvests, To Your Home</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="announcement">
+    <span>Direct from Uttarakhand terraced farms · Free eco-parcel delivery above ₹999</span>
+  </div>
+
+  <header class="site-header" id="siteHeader">
+    <a class="brand" href="#home" aria-label="Pahad Roots home">
+      <svg class="brand-mark" width="32" height="32" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+        <path d="M4 26L14.5 10.5L21 19.5L25.5 13.5L32 26H4Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M18 26C18 21.5 21.2 18.2 25.5 17.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+      </svg>
+      <span>
+        <strong>Pahad Roots</strong>
+        <small>UTTARAKHAND FARM COLLECTIVE</small>
+      </span>
+    </a>
+
+    <nav class="nav" id="nav" aria-label="Primary">
+      <a href="#shop">Harvests</a>
+      <a href="#travel">Travel Pack</a>
+      <a href="#story">Our Farms</a>
+      <a href="#responses">Responses</a>
+      <a href="#contact">Contact</a>
+    </nav>
+
+    <div class="header-actions">
+      <button class="icon-button" id="searchShortcut" aria-label="Jump to product search" title="Search harvests">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7.5"/>
+          <path d="M20 20L16.4 16.4"/>
+        </svg>
+      </button>
+      <button class="cart-button" id="cartButton" aria-label="Open shopping bag">
+        <span>Bag</span>
+        <span class="cart-badge" id="cartCount">0</span>
+      </button>
+      <button class="menu-toggle" id="menuToggle" aria-label="Open navigation menu" aria-expanded="false" aria-controls="nav">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 7H20M4 12H20M4 17H20"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero" id="home">
+      <img class="hero-bg" src="assets/hero-terraces.jpg" alt="Sunlit terraced agricultural slopes and stone homestead in the Uttarakhand Himalayas">
+      <div class="hero-scrim" aria-hidden="true"></div>
+      <div class="container hero-inner">
+        <div class="hero-content">
+          <p class="eyebrow eyebrow-light">Garhwal &amp; Kumaon · 1,400m – 2,400m</p>
+          <h1>Honest harvests,<br><em>straight from the hills.</em></h1>
+          <p class="hero-copy">
+            Single-origin grains, wild forest honey, rhododendron infusions, and trail-ready mountain provisions—grown on rain-fed Himalayan terraces.
+          </p>
+          <div class="hero-cta">
+            <a class="button button-light" href="#shop">
+              <span>Browse harvests</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 12H19M13 6L19 12L13 18"/></svg>
+            </a>
+            <a class="button button-ghost-light" href="#travel">Explore travel pack</a>
+          </div>
+        </div>
+      </div>
+      <div class="hero-coords" aria-hidden="true">30.1° N · JOHAR · CHAMOLI · ALMORA</div>
+    </section>
+
+    <!-- Agricultural Provenance Strip -->
+    <section class="proof-strip" aria-label="Farming provenance">
+      <div class="container proof-grid">
+        <div class="proof-item">
+          <span class="proof-num">1,400–2,400m</span>
+          <p><b>High-altitude terroir</b><small>Snowmelt &amp; rain-fed terrace soils</small></p>
+        </div>
+        <div class="proof-item">
+          <span class="proof-num">GI Heritage</span>
+          <p><b>Indigenous varieties</b><small>Mandua millet &amp; Munsyari Rajma</small></p>
+        </div>
+        <div class="proof-item">
+          <span class="proof-num">Village SHGs</span>
+          <p><b>Locally processed</b><small>Cleaned &amp; stone-milled at origin</small></p>
+        </div>
+        <div class="proof-item">
+          <span class="proof-num">Zero Additives</span>
+          <p><b>Pure small batches</b><small>Unheated honey &amp; sun-dried botanicals</small></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Shop & Harvest Finder -->
+    <section class="section shop-section" id="shop">
+      <div class="container">
+        <div class="shop-header">
+          <div>
+            <p class="eyebrow">Seasonal farm store</p>
+            <h2>Picked from the slopes.</h2>
+          </div>
+          <p class="shop-intro">
+            Filter by crop category, choose an intention below, or inspect any harvest for origin altitude, GI traits, and nutrition notes.
+          </p>
+        </div>
+
+        <!-- Minimalist Intent / Use-Case Finder -->
+        <div class="intent-bar" role="region" aria-label="Harvest intention guide">
+          <span class="intent-label">Shopping for:</span>
+          <div class="intent-pills" id="intentPills">
+            <button type="button" class="intent-pill active" data-intent="all">Everything</button>
+            <button type="button" class="intent-pill" data-intent="kitchen">Daily Mountain Kitchen</button>
+            <button type="button" class="intent-pill" data-intent="travel">Trek, Flight &amp; Travel</button>
+            <button type="button" class="intent-pill" data-intent="wellness">Morning Brew &amp; Immunity</button>
+          </div>
+          <p class="intent-note" id="intentNote">Showing our full seasonal Uttarakhand farm catalog.</p>
+        </div>
+
+        <!-- Category Tabs + Search & Sort Controls -->
+        <div class="controls-bar">
+          <div class="category-tabs" id="categoryTabs" role="tablist" aria-label="Product categories">
+            <button type="button" class="cat-tab active" data-category="all" role="tab" aria-selected="true">All <span class="count">6</span></button>
+            <button type="button" class="cat-tab" data-category="pantry" role="tab" aria-selected="false">Pahadi Pantry <span class="count">2</span></button>
+            <button type="button" class="cat-tab" data-category="honey" role="tab" aria-selected="false">Wild Honey <span class="count">1</span></button>
+            <button type="button" class="cat-tab" data-category="tea" role="tab" aria-selected="false">Tea &amp; Infusions <span class="count">1</span></button>
+            <button type="button" class="cat-tab" data-category="spices" role="tab" aria-selected="false">Spices <span class="count">1</span></button>
+            <button type="button" class="cat-tab" data-category="travel" role="tab" aria-selected="false">Travel &amp; Trail <span class="count">1</span></button>
+          </div>
+
+          <div class="search-sort">
+            <label class="search-box">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><path d="M20 20L16.4 16.4"/></svg>
+              <input id="productSearch" type="search" placeholder="Search mandua, travel, honey..." aria-label="Search farm products">
+            </label>
+            <label class="sort-box">
+              <span class="sr-only">Sort products</span>
+              <select id="productSort" aria-label="Sort products">
+                <option value="featured">Featured order</option>
+                <option value="price-asc">Price: Low to high</option>
+                <option value="price-desc">Price: High to low</option>
+                <option value="altitude-desc">Highest altitude first</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <!-- Product Grid -->
+        <div class="product-grid" id="productGrid" aria-live="polite"></div>
+
+        <div class="empty-state" id="emptyState" hidden>
+          <p>No farm harvests matched your filter.</p>
+          <button type="button" class="button button-outline" id="resetFiltersBtn">Reset all filters</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dedicated Travel-Related Farm Product Spotlight -->
+    <section class="section travel-spotlight" id="travel">
+      <div class="container travel-grid">
+        <div class="travel-media">
+          <img src="assets/prod-travel-pack.jpg" alt="Himalayan Trail and Travel Harvest Pack with sage canvas pouch, walnuts, puffed amaranth bites, and pocket honey sachets on mountain granite" loading="lazy">
+          <span class="media-caption">Travel-Ready Farm Provision · 200g / 400g</span>
+        </div>
+
+        <div class="travel-copy">
+          <p class="eyebrow">Built for journeys &amp; treks</p>
+          <h2>Himalayan Trail &amp; Travel Harvest Pack</h2>
+          <p class="travel-lead">
+            Carry the nutrition of high-altitude Uttarakhand farms wherever you travel—on mountain treks, early flights, or long highway drives. No refined sugar, no synthetic preservatives, packed light in a resealable weather-resistant trail pouch.
+          </p>
+
+          <ul class="travel-contents">
+            <li>
+              <strong>Roasted Walnuts &amp; Bhangjeera Seeds</strong>
+              <span>Dense natural omega-3 fats and plant protein for sustained trail energy.</span>
+            </li>
+            <li>
+              <strong>Puffed Ramdana &amp; Mandua Crunch</strong>
+              <span>Lightly toasted heirloom amaranth &amp; finger millet bites with a slow-release glycemic profile.</span>
+            </li>
+            <li>
+              <strong>Pocket Wild Honey &amp; Buransh Brew Sachets</strong>
+              <span>Single-serve mountain infusions ready for your travel flask in hot or cold water.</span>
+            </li>
+          </ul>
+
+          <div class="travel-selector" role="group" aria-label="Choose travel pack size">
+            <button type="button" class="variant-pill active" data-travel-variant="0">
+              <span>Solo Trail Pouch · 200g</span>
+              <strong>₹399</strong>
+            </button>
+            <button type="button" class="variant-pill" data-travel-variant="1">
+              <span>Expedition Twin Pack · 400g</span>
+              <strong>₹749</strong>
+            </button>
+          </div>
+
+          <div class="travel-actions">
+            <button type="button" class="button button-primary" id="addTravelPackBtn">
+              <span>Add travel pack to bag</span>
+              <span id="travelSelectedPrice">₹399</span>
+            </button>
+            <button type="button" class="button button-outline" id="inspectTravelPackBtn">Inspect origin &amp; nutrition</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Our Farming Story + Interactive Origin Explorer -->
+    <section class="story-section" id="story">
+      <div class="story-grid">
+        <div class="story-media">
+          <img src="assets/story-terraces.jpg" alt="Golden millet sheaves harvested on stone-walled agricultural terraces in misty Uttarakhand mountains" loading="lazy">
+        </div>
+        <div class="story-copy">
+          <p class="eyebrow">Rooted in the terraces</p>
+          <h2>Slow farming.<br><em>Living heritage.</em></h2>
+          <p class="story-lead">
+            Across Garhwal and Kumaon, narrow stone-walled terraces preserve crops that mainstream agriculture left behind. By sourcing directly from village women's self-help groups and smallholder cooperatives, every order keeps traditional mountain farming viable and fair.
+          </p>
+
+          <div class="origin-explorer" aria-label="Explore Uttarakhand farming regions">
+            <div class="origin-tabs" role="tablist">
+              <button type="button" class="origin-tab active" data-origin="almora" role="tab" aria-selected="true">Almora · 1,800m</button>
+              <button type="button" class="origin-tab" data-origin="munsyari" role="tab" aria-selected="false">Munsyari · 2,300m</button>
+              <button type="button" class="origin-tab" data-origin="chamoli" role="tab" aria-selected="false">Chamoli · 2,100m</button>
+            </div>
+            <div class="origin-panel" id="originPanel">
+              <h4>Kumaon Rain-Fed Millets</h4>
+              <p>Traditional Kharif crops like GI-tagged Mandua (finger millet) grow in mineral-rich slate soils without synthetic inputs, yielding high calcium and iron per harvest.</p>
+              <span class="origin-meta">Harvest window: September – October · Stone-milled locally</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Customer Responses, Reviews & Interactive Feedback -->
+    <section class="section responses-section" id="responses">
+      <div class="container">
+        <div class="responses-header">
+          <div>
+            <p class="eyebrow">Customer voices &amp; requests</p>
+            <h2>Notes from kitchens &amp; trails.</h2>
+          </div>
+          <div class="rating-summary" id="ratingSummary">
+            <strong id="avgRatingValue">4.9</strong>
+            <div>
+              <span class="stars" aria-hidden="true">★★★★★</span>
+              <small id="responseCountLabel">Based on 4 customer responses</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="responses-layout">
+          <div class="response-feed" id="responseFeed" aria-live="polite"></div>
+
+          <aside class="response-form-card">
+            <h3>Take a moment to respond</h3>
+            <p class="form-sub">Tried our harvests or want a specific Uttarakhand crop packed for your trip? Leave a review or custom farm request below.</p>
+            <form id="responseForm" novalidate>
+              <div class="form-row-2">
+                <label class="field">
+                  <span>Your name</span>
+                  <input type="text" id="respName" name="name" placeholder="e.g. Ananya Joshi" required>
+                </label>
+                <label class="field">
+                  <span>City</span>
+                  <input type="text" id="respCity" name="city" placeholder="e.g. Dehradun" required>
+                </label>
+              </div>
+
+              <div class="form-row-2">
+                <label class="field">
+                  <span>Response type</span>
+                  <select id="respType" name="type">
+                    <option value="Review">Product Review</option>
+                    <option value="Travel Feedback">Travel Pack Feedback</option>
+                    <option value="Harvest Request">Custom Crop / Bulk Request</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Harvest item</span>
+                  <select id="respProduct" name="product">
+                    <option value="Himalayan Trail & Travel Harvest Pack">Himalayan Trail &amp; Travel Harvest Pack</option>
+                    <option value="Mandua (Finger Millet) Atta">Mandua (Finger Millet) Atta</option>
+                    <option value="Wild Forest Multiflora Honey">Wild Forest Multiflora Honey</option>
+                    <option value="Buransh Herbal Tea">Buransh Herbal Tea</option>
+                    <option value="Jakhya Tempering Spice">Jakhya Tempering Spice</option>
+                    <option value="Munsyari Heirloom Rajma">Munsyari Heirloom Rajma</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="field">
+                <span>Rating</span>
+                <div class="star-picker" id="starPicker" role="radiogroup" aria-label="Choose star rating">
+                  <button type="button" class="star-btn active" data-rating="1" aria-label="1 star">★</button>
+                  <button type="button" class="star-btn active" data-rating="2" aria-label="2 stars">★</button>
+                  <button type="button" class="star-btn active" data-rating="3" aria-label="3 stars">★</button>
+                  <button type="button" class="star-btn active" data-rating="4" aria-label="4 stars">★</button>
+                  <button type="button" class="star-btn active" data-rating="5" aria-label="5 stars">★</button>
+                  <span class="star-hint" id="starHint">5 / 5</span>
+                </div>
+              </div>
+
+              <label class="field">
+                <span>Your response</span>
+                <textarea id="respComment" name="comment" rows="3" placeholder="Share how it tasted, how it held up on your trip, or request a harvest..." required></textarea>
+              </label>
+
+              <button type="submit" class="button button-primary button-full">Post response</button>
+              <p class="form-status" id="responseFormStatus" aria-live="polite"></p>
+            </form>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Newsletter & Direct Farm Inquiry -->
+    <section class="section newsletter-section" id="contact">
+      <div class="container newsletter-inner">
+        <p class="eyebrow">Seasonal harvest letters</p>
+        <h2>Know when the fresh batch comes down the hill.</h2>
+        <p class="newsletter-sub">
+          Get quiet notes when spring Buransh blooms or autumn Munsyari Rajma and Mandua harvests open for dispatch.
+        </p>
+        <form class="newsletter-form" id="newsletterForm">
+          <label class="sr-only" for="newsletterEmail">Email address</label>
+          <input id="newsletterEmail" type="email" placeholder="you@example.com" required>
+          <button type="submit" class="button button-primary">Notify me</button>
+        </form>
+        <p class="form-status" id="newsletterStatus" aria-live="polite"></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a class="brand brand-light" href="#home">
+          <svg class="brand-mark" width="28" height="28" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+            <path d="M4 26L14.5 10.5L21 19.5L25.5 13.5L32 26H4Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M18 26C18 21.5 21.2 18.2 25.5 17.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+          <span>
+            <strong>Pahad Roots</strong>
+            <small>FROM THE MOUNTAINS, TO YOUR HOME</small>
+          </span>
+        </a>
+        <p class="footer-tagline">Terrace-grown Uttarakhand harvests packed with restraint and respect for the land.</p>
+      </div>
+
+      <div>
+        <h3>Harvests</h3>
+        <a href="#shop">All farm produce</a>
+        <a href="#travel">Travel &amp; Trail pack</a>
+        <a href="#story">Our farming regions</a>
+      </div>
+
+      <div>
+        <h3>Community</h3>
+        <a href="#responses">Customer responses</a>
+        <a href="#contact">Seasonal dispatch list</a>
+        <a href="mailto:hello@pahadroots.example">hello@pahadroots.example</a>
+      </div>
+
+      <div>
+        <h3>Origin</h3>
+        <p>Uttarakhand, India</p>
+        <p class="footer-muted">Almora · Munsyari · Chamoli · Tehri</p>
+        <p class="footer-muted">Prototype storefront — confirm FSSAI, pack weights &amp; payment integration before live commercial launch.</p>
+      </div>
+    </div>
+
+    <div class="container footer-bottom">
+      <span>© <span id="year"></span> Pahad Roots</span>
+      <span>पहाड़ की पहचान, आपके घर तक।</span>
+    </div>
+  </footer>
+
+  <!-- Interactive Product Quick-View Modal -->
+  <div class="modal-overlay" id="productModal" aria-hidden="true">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button type="button" class="modal-close" id="closeModal" aria-label="Close product details">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18"/></svg>
+      </button>
+      <div class="modal-grid">
+        <div class="modal-media">
+          <img id="modalImg" src="" alt="">
+          <span class="modal-badge" id="modalBadge"></span>
+        </div>
+        <div class="modal-body">
+          <p class="eyebrow" id="modalOrigin"></p>
+          <h2 id="modalTitle"></h2>
+          <p class="modal-desc" id="modalDesc"></p>
+
+          <div class="modal-variants">
+            <span class="variant-label">Select pack size</span>
+            <div class="variant-options" id="modalVariants"></div>
+          </div>
+
+          <div class="modal-tabs" role="tablist">
+            <button type="button" class="info-tab active" data-info-tab="nutrition" role="tab" aria-selected="true">Origin &amp; Nutrition</button>
+            <button type="button" class="info-tab" data-info-tab="usage" role="tab" aria-selected="false">How to Enjoy</button>
+            <button type="button" class="info-tab" data-info-tab="storage" role="tab" aria-selected="false">Harvest &amp; Care</button>
+          </div>
+          <div class="info-panel" id="modalInfoPanel"></div>
+
+          <div class="modal-actions">
+            <div class="qty-stepper" aria-label="Select quantity">
+              <button type="button" id="modalQtyMinus" aria-label="Decrease quantity">−</button>
+              <span id="modalQtyValue">1</span>
+              <button type="button" id="modalQtyPlus" aria-label="Increase quantity">+</button>
+            </div>
+            <button type="button" class="button button-primary modal-add" id="modalAddBtn">
+              <span>Add to bag</span>
+              <strong id="modalPrice">₹0</strong>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide-Over Shopping Bag & Order Request Drawer -->
+  <div class="drawer-overlay" id="cartPanel" aria-hidden="true">
+    <div class="drawer-backdrop" id="cartBackdrop"></div>
+    <aside class="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+      <div class="drawer-head">
+        <h2 id="drawerTitle">Your bag <span id="drawerCount">(0)</span></h2>
+        <button type="button" class="drawer-close" id="closeCart" aria-label="Close bag">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18"/></svg>
+        </button>
+      </div>
+
+      <div class="shipping-meter" id="shippingMeter">
+        <p id="shippingText">Add ₹999 for free eco-parcel shipping</p>
+        <div class="meter-track"><div class="meter-fill" id="shippingFill"></div></div>
+      </div>
+
+      <div class="cart-items" id="cartItems"></div>
+
+      <div class="drawer-footer" id="drawerFooter">
+        <div class="summary-rows">
+          <div class="summary-row"><span>Harvest subtotal</span><span id="cartSubtotal">₹0</span></div>
+          <div class="summary-row"><span>Mountain parcel shipping</span><span id="cartShipping">₹0</span></div>
+          <div class="summary-row total"><span>Estimated total</span><strong id="cartTotal">₹0</strong></div>
+        </div>
+
+        <button type="button" class="button button-primary button-full" id="openCheckoutBtn">Proceed to order request</button>
+
+        <!-- Expandable Interactive Order Request Checkout -->
+        <form class="checkout-form" id="checkoutForm" hidden>
+          <div class="checkout-head">
+            <h3>Dispatch details</h3>
+            <button type="button" class="text-btn" id="backToBagBtn">Edit bag</button>
+          </div>
+          <label class="field">
+            <span>Full name</span>
+            <input type="text" id="chkName" placeholder="Your full name" required>
+          </label>
+          <div class="form-row-2">
+            <label class="field">
+              <span>Phone / WhatsApp</span>
+              <input type="tel" id="chkPhone" placeholder="10-digit number" required>
+            </label>
+            <label class="field">
+              <span>PIN code</span>
+              <input type="text" id="chkPin" placeholder="e.g. 263601" required>
+            </label>
+          </div>
+          <label class="field">
+            <span>Delivery city &amp; address</span>
+            <input type="text" id="chkAddress" placeholder="House, street, city" required>
+          </label>
+          <button type="submit" class="button button-primary button-full">Submit farm order request</button>
+        </form>
+
+        <!-- Order Confirmation View -->
+        <div class="order-confirmation" id="orderConfirmation" hidden>
+          <div class="confirm-badge">Order request logged</div>
+          <h3 id="confirmRef">Ref #PR-2026-000</h3>
+          <p id="confirmSummary"></p>
+          <div class="confirm-actions">
+            <button type="button" class="button button-outline button-full" id="copyOrderBtn">Copy order summary</button>
+            <button type="button" class="text-btn" id="startNewOrderBtn">Continue browsing harvests</button>
+          </div>
+        </div>
+
+        <p class="demo-note">Frontend order-request preview — confirm live UPI/payment gateway &amp; FSSAI details before commercial deployment.</p>
+      </div>
+    </aside>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
